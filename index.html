@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="th" class="h-full">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prawe Navigator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+
+    * {
+      font-family: 'Prompt', sans-serif;
+    }
+
+    .location-card {
+      transition: all 0.3s ease;
+    }
+
+    .location-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .location-card.active {
+      transform: translateX(4px);
+      border-left-color: #6366f1; /* สี Indigo */
+      background-color: rgba(99, 102, 241, 0.1); /* สี Indigo จางๆ */
+    }
+
+    #map {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ปรับแต่ง InfoWindow ให้สวยงาม */
+    .gm-style .gm-style-iw-c {
+      padding: 0 !important;
+      border-radius: 12px !important;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2) !important;
+    }
+    .gm-style-iw-d {
+      overflow: hidden !important;
+    }
+    .custom-info-window {
+      width: 300px;
+      background: #fff;
+    }
+  </style>
+</head>
+
+<body class="h-full bg-slate-900 overflow-hidden">
+  <div class="h-full flex flex-col">
+    <header class="bg-gradient-to-r from-slate-800 to-slate-900 px-6 py-4 border-b border-slate-700">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center shadow-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 7m0 13V7" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold text-white tracking-wide">Prawe Navigator</h1>
+          <p class="text-xs text-slate-400">สำรวจสถานที่ทางประวัติศาสตร์และวัฒนธรรม</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 flex overflow-hidden">
+      <aside class="w-full md:w-96 bg-slate-800 flex flex-col border-r border-slate-700 z-10 relative">
+        <div class="p-4 border-b border-slate-700 bg-slate-800">
+          <div class="relative">
+            <input type="text" id="search-input" placeholder="ค้นหาสถานที่..." class="w-full bg-slate-900 text-slate-200 pl-10 pr-4 py-2.5 rounded-lg border border-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all placeholder-slate-500">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-500 absolute left-3 top-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-4 space-y-4" id="location-list">
+          
+          <div class="location-card bg-slate-700 rounded-xl p-4 cursor-pointer hover:bg-slate-600 shadow-md border border-slate-600" data-id="phueyung">
+            <div class="flex justify-between items-start">
+              <div>
+                <h3 class="text-lg font-semibold text-white">โรงเรียนเผยอิง</h3>
+                <p class="text-indigo-400 text-sm font-medium">Phuey Ung School</p>
+              </div>
+              <span class="bg-indigo-500/20 text-indigo-300 text-xs px-2 py-1 rounded-full border border-indigo-500/30">ประวัติศาสตร์</span>
+            </div>
+            <div class="mt-2 text-slate-300 text-sm leading-relaxed">
+              <p>โรงเรียนจีนเก่าแก่ย่านตลาดน้อย สถาปัตยกรรมตะวันตกงดงาม สมญานาม "อีตันแห่งโลกตะวันออก"</p>
+            </div>
+          </div>
+
+          <div class="location-card bg-slate-700 rounded-xl p-4 cursor-pointer hover:bg-slate-600 shadow-md border border-slate-600" data-id="siriraj">
+            <div class="flex justify-between items-start">
+              <div>
+                <h3 class="text-lg font-semibold text-white">พิพิธภัณฑ์การแพทย์ศิริราช</h3>
+                <p class="text-indigo-400 text-sm font-medium">Siriraj Medical Museum</p>
+              </div>
+              <span class="bg-pink-500/20 text-pink-300 text-xs px-2 py-1 rounded-full border border-pink-500/30">พิพิธภัณฑ์</span>
+            </div>
+            <div class="mt-2 text-slate-300 text-sm leading-relaxed">
+              <p>แหล่งเรียนรู้ทางการแพทย์ รวบรวมชิ้นส่วนกายวิภาคและประวัติศาสตร์การรักษาพยาบาลที่สำคัญของไทย</p>
+            </div>
+          </div>
+
+          <div class="location-card bg-slate-700 rounded-xl p-4 cursor-pointer hover:bg-slate-600 shadow-md border border-slate-600" data-id="ratchapradit">
+            <div class="flex justify-between items-start">
+              <div>
+                <h3 class="text-lg font-semibold text-white">วัดราชประดิษฐฯ</h3>
+                <p class="text-indigo-400 text-sm font-medium">Wat Ratchapradit</p>
+              </div>
+              <span class="bg-orange-500/20 text-orange-300 text-xs px-2 py-1 rounded-full border border-orange-500/30">วัด</span>
+            </div>
+            <div class="mt-2 text-slate-300 text-sm leading-relaxed">
+              <p>วัดประจำรัชกาลที่ 4 โดดเด่นด้วยสถาปัตยกรรมหินอ่อนสีเทาทั้งหลัง สวยงามวิจิตรบรรจง</p>
+            </div>
+          </div>
+
+          <div class="location-card bg-slate-700 rounded-xl p-4 cursor-pointer hover:bg-slate-600 shadow-md border border-slate-600" data-id="watmangkon_station">
+            <div class="flex justify-between items-start">
+              <div>
+                <h3 class="text-lg font-semibold text-white">สถานีวัดมังกร</h3>
+                <p class="text-indigo-400 text-sm font-medium">Wat Mangkon Station</p>
+              </div>
+              <span class="bg-blue-500/20 text-blue-300 text-xs px-2 py-1 rounded-full border border-blue-500/30">ขนส่ง</span>
+            </div>
+            <div class="mt-2 text-slate-300 text-sm leading-relaxed">
+              <p>สถานีรถไฟฟ้าที่ผสานศิลปะจีน-โปรตุเกส สะท้อนอัตลักษณ์และวิถีชีวิตชาวไทยเชื้อสายจีนย่านเยาวราช</p>
+            </div>
+          </div>
+
+          <div class="location-card bg-slate-700 rounded-xl p-4 cursor-pointer hover:bg-slate-600 shadow-md border border-slate-600" data-id="watsuthat">
+            <div class="flex justify-between items-start">
+              <div>
+                <h3 class="text-lg font-semibold text-white">วัดสุทัศนเทพวราราม</h3>
+                <p class="text-indigo-400 text-sm font-medium">Wat Suthat Thepwararam</p>
+              </div>
+              <span class="bg-orange-500/20 text-orange-300 text-xs px-2 py-1 rounded-full border border-orange-500/30">วัด</span>
+            </div>
+            <div class="mt-2 text-slate-300 text-sm leading-relaxed">
+              <p>อารามหลวงชั้นเอกใจกลางพระนคร โดดเด่นด้วยเสาชิงช้าหน้าวัดและสถาปัตยกรรมรัตนโกสินทร์ที่สมบูรณ์แบบ</p>
+            </div>
+          </div>
+
+          <div class="location-card bg-slate-700 rounded-xl p-4 cursor-pointer hover:bg-slate-600 shadow-md border border-slate-600" data-id="khaosan">
+            <div class="flex justify-between items-start">
+              <div>
+                <h3 class="text-lg font-semibold text-white">ถนนข้าวสาร</h3>
+                <p class="text-indigo-400 text-sm font-medium">Khao San Road</p>
+              </div>
+              <span class="bg-green-500/20 text-green-300 text-xs px-2 py-1 rounded-full border border-green-500/30">ท่องเที่ยว</span>
+            </div>
+            <div class="mt-2 text-slate-300 text-sm leading-relaxed">
+              <p>ตำนานตรอกข้าวสารสู่ศูนย์กลางนักเดินทางทั่วโลก แหล่งรวมวัฒนธรรม อาหาร และสีสันยามค่ำคืนที่ไม่เคยหลับใหล</p>
+            </div>
+          </div>
+
+          <div class="location-card bg-slate-700 rounded-xl p-4 cursor-pointer hover:bg-slate-600 shadow-md border border-slate-600" data-id="vajiravudh">
+            <div class="flex justify-between items-start">
+              <div>
+                <h3 class="text-lg font-semibold text-white">หอวชิราวุธานุสรณ์</h3>
+                <p class="text-indigo-400 text-sm font-medium">Vajiravudh Memorial Hall</p>
+              </div>
+              <span class="bg-indigo-500/20 text-indigo-300 text-xs px-2 py-1 rounded-full border border-indigo-500/30">ประวัติศาสตร์</span>
+            </div>
+            <div class="mt-2 text-slate-300 text-sm leading-relaxed">
+              <p>อาคารทรงไทยประยุกต์อันงดงาม สถานที่รวบรวมพระราชนิพนธ์ หนังสือหายาก และจดหมายเหตุในสมัยรัชกาลที่ 6</p>
+            </div>
+          </div>
+
+          <div class="location-card bg-slate-700 rounded-xl p-4 cursor-pointer hover:bg-slate-600 shadow-md border border-slate-600" data-id="museumsiam">
+            <div class="flex justify-between items-start">
+              <div>
+                <h3 class="text-lg font-semibold text-white">มิวเซียมสยาม</h3>
+                <p class="text-indigo-400 text-sm font-medium">Museum Siam</p>
+              </div>
+              <span class="bg-pink-500/20 text-pink-300 text-xs px-2 py-1 rounded-full border border-pink-500/30">พิพิธภัณฑ์</span>
+            </div>
+            <div class="mt-2 text-slate-300 text-sm leading-relaxed">
+              <p>พิพิธภัณฑ์การเรียนรู้แนวสร้างสรรค์ นำเสนอประวัติศาสตร์และรากเหง้าความเป็นไทยในรูปแบบที่ทันสมัย</p>
+            </div>
+          </div>
+
+        </div>
+      </aside>
+
+      <div id="map" class="flex-1 bg-slate-800"></div>
+    </main>
+  </div>
+
+  <script>
+    let map;
+    let markers = {};
+    let activeInfoWindow = null;
+
+    // ข้อมูลสถานที่แบบละเอียดสำหรับ InfoWindow
+    const locationsData = {
+      phueyung: {
+        lat: 13.738328, lng: 100.506385,
+        title: "โรงเรียนเผยอิง",
+        desc: "โรงเรียนจีนเก่าแก่ย่านตลาดน้อย สถาปัตยกรรมตะวันตกงดงาม",
+        hours: "08:00 - 16:00 (วันธรรมดา)",
+        cost: "ชมภายนอกฟรี",
+        icon: "school",
+        mapUrl: "https://maps.app.goo.gl/fKjKSpA3Gzu5wfgC8",
+        articleUrl: "https://repository.museumsiam.org/handle/123456789/1016"
+      },
+      siriraj: {
+        lat: 13.758652, lng: 100.485648,
+        title: "พิพิธภัณฑ์การแพทย์ศิริราช",
+        desc: "แหล่งเรียนรู้ทางการแพทย์และประวัติศาสตร์การรักษาพยาบาล",
+        hours: "10:00 - 17:00 (ปิดวันอังคาร)",
+        cost: "ผู้ใหญ่ 80 บาท / เด็ก 25 บาท",
+        icon: "user-doctor",
+        mapUrl: "https://maps.app.goo.gl/hDxBCtjKGAR2Jcin7",
+        articleUrl: "https://repository.museumsiam.org/handle/6622252777/1010"
+      },
+      ratchapradit: {
+        lat: 13.749567, lng: 100.495522,
+        title: "วัดราชประดิษฐฯ",
+        desc: "วัดประจำรัชกาลที่ 4 โดดเด่นด้วยสถาปัตยกรรมหินอ่อน",
+        hours: "08:00 - 18:00",
+        cost: "เข้าชมฟรี",
+        icon: "gopuram",
+        mapUrl: "https://maps.app.goo.gl/GjtbJzfysD9fKPpj9",
+        articleUrl: "https://repository.museumsiam.org/handle/6622252777/952"
+      },
+      watmangkon_station: {
+        lat: 13.741672, lng: 100.510350,
+        title: "สถานีวัดมังกร",
+        desc: "สถานีรถไฟฟ้าที่ผสานศิลปะจีน-โปรตุเกส ย่านเยาวราช",
+        hours: "06:00 - 24:00",
+        cost: "ตามระยะทาง",
+        icon: "train-subway",
+        mapUrl: "https://maps.app.goo.gl/25Ce5pwGXiif9NDA6",
+        articleUrl: "https://repository.museumsiam.org/handle/6622252777/920"
+      },
+      watsuthat: {
+        lat: 13.751034, lng: 100.501138,
+        title: "วัดสุทัศนเทพวราราม",
+        desc: "อารามหลวงชั้นเอกใจกลางพระนคร โดดเด่นด้วยเสาชิงช้า",
+        hours: "08:30 - 21:00",
+        cost: "ชาวไทยฟรี / ต่างชาติ 100 บาท",
+        icon: "vihara",
+        mapUrl: "https://maps.app.goo.gl/DTuTWaNeQ68eMamq7",
+        articleUrl: "https://repository.museumsiam.org/handle/6622252777/869"
+      },
+      khaosan: {
+        lat: 13.758836, lng: 100.497354,
+        title: "ถนนข้าวสาร",
+        desc: "แหล่งรวมวัฒนธรรม อาหาร และสีสันยามค่ำคืนที่ไม่เคยหลับใหล",
+        hours: "เปิด 24 ชั่วโมง",
+        cost: "เข้าชมฟรี",
+        icon: "person-walking-luggage",
+        mapUrl: "https://maps.app.goo.gl/wKETCufNpwrMZ2bG6",
+        articleUrl: "https://repository.museumsiam.org/handle/6622252777/841"
+      },
+      vajiravudh: {
+        lat: 13.768630, lng: 100.505505,
+        title: "หอวชิราวุธานุสรณ์",
+        desc: "อาคารทรงไทยประยุกต์ รวบรวมพระราชนิพนธ์และหนังสือหายาก",
+        hours: "09:00 - 16:30 (ปิดเสาร์-อาทิตย์)",
+        cost: "เข้าชมฟรี",
+        icon: "book-open-reader",
+        mapUrl: "https://maps.app.goo.gl/CubRqpZUaUhdm3yd6",
+        articleUrl: "https://repository.museumsiam.org/handle/6622252777/799"
+      },
+      museumsiam: {
+        lat: 13.744156, lng: 100.494132,
+        title: "มิวเซียมสยาม",
+        desc: "พิพิธภัณฑ์การเรียนรู้แนวสร้างสรรค์",
+        hours: "10:00 - 18:00 (ปิดวันจันทร์)",
+        cost: "ผู้ใหญ่ 100 บาท / นร. 50 บาท",
+        icon: "building-columns",
+        mapUrl: "https://maps.app.goo.gl/sKiXC5gcXHG9a9sY6",
+        articleUrl: "https://repository.museumsiam.org/handle/6622252777/732"
+      }
+    };
+
+    function initMap() {
+      // ตั้งค่า Center เริ่มต้นที่กรุงเทพฯ (ใช้วัดราชประดิษฐฯ เป็นจุดกลาง)
+      const centerPoint = { lat: 13.749567, lng: 100.495522 };
+      
+      map = new google.maps.Map(document.getElementById("map"), {
+        center: centerPoint,
+        zoom: 13,
+        styles: [
+          { elementType: "geometry", stylers: [{ color: "#242f3e" }] },
+          { elementType: "labels.text.stroke", stylers: [{ color: "#242f3e" }] },
+          { elementType: "labels.text.fill", stylers: [{ color: "#746855" }] },
+          { featureType: "administrative.locality", elementType: "labels.text.fill", stylers: [{ color: "#d59563" }] },
+          { featureType: "poi", elementType: "labels.text.fill", stylers: [{ color: "#d59563" }] },
+          { featureType: "poi.park", elementType: "geometry", stylers: [{ color: "#263c3f" }] },
+          { featureType: "poi.park", elementType: "labels.text.fill", stylers: [{ color: "#6b9a76" }] },
+          { featureType: "road", elementType: "geometry", stylers: [{ color: "#38414e" }] },
+          { featureType: "road", elementType: "geometry.stroke", stylers: [{ color: "#212a37" }] },
+          { featureType: "road", elementType: "labels.text.fill", stylers: [{ color: "#9ca5b3" }] },
+          { featureType: "water", elementType: "geometry", stylers: [{ color: "#17263c" }] }
+        ],
+        disableDefaultUI: false,
+        zoomControl: true,
+        mapTypeControl: false,
+        streetViewControl: false,
+        fullscreenControl: false
+      });
+
+      // สร้าง Markers จากข้อมูล locationsData
+      Object.keys(locationsData).forEach(key => {
+        const loc = locationsData[key];
+        const marker = new google.maps.Marker({
+          position: { lat: loc.lat, lng: loc.lng },
+          map: map,
+          title: loc.title,
+          animation: google.maps.Animation.DROP
+        });
+
+        markers[key] = marker; // เก็บ Marker ไว้ใน Object เพื่อเรียกใช้ภายหลัง
+
+        // Event คลิกที่ Marker
+        marker.addListener("click", () => {
+           showInfoWindow(marker, loc);
+           highlightCard(key);
+           map.panTo(marker.getPosition());
+           map.setZoom(15);
+        });
+      });
+    }
+
+    // ฟังก์ชันสร้างและแสดง InfoWindow แบบสวยงาม
+    function showInfoWindow(marker, location) {
+        if (activeInfoWindow) activeInfoWindow.close();
+        
+        // สร้าง HTML String สำหรับ InfoWindow
+        const contentString = `
+          <div class="custom-info-window font-[Prompt]">
+            <div class="p-4 pb-2">
+              <h3 class="text-lg font-bold text-slate-800 leading-tight mb-2">${location.title}</h3>
+              <p class="text-sm text-slate-500 leading-normal">${location.desc}</p>
+            </div>
+
+            <div class="px-4 py-2 space-y-1">
+              <div class="flex items-center gap-2 text-xs text-slate-600">
+                <i class="fa-regular fa-clock text-red-400 w-4 text-center"></i>
+                <span>${location.hours}</span>
+              </div>
+              <div class="flex items-center gap-2 text-xs text-slate-600">
+                <i class="fa-solid fa-money-bill-wave text-green-500 w-4 text-center"></i>
+                <span>${location.cost}</span>
+              </div>
+            </div>
+
+            <div class="flex gap-2 p-3 mt-1 bg-slate-50 rounded-b-xl border-t border-slate-100">
+              <a href="${location.mapUrl}" target="_blank" 
+                 class="flex-1 flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium py-2 px-3 rounded-lg transition-colors no-underline">
+                 <i class="fa-solid fa-map-location-dot"></i> เส้นทาง
+              </a>
+              <a href="${location.articleUrl}" target="_blank"
+                 class="flex-1 flex items-center justify-center gap-2 bg-slate-600 hover:bg-slate-700 text-white text-xs font-medium py-2 px-3 rounded-lg transition-colors no-underline">
+                 <i class="fa-solid fa-book-open"></i> บทความ
+              </a>
+            </div>
+          </div>
+        `;
+        
+        const infoWindow = new google.maps.InfoWindow({
+          content: contentString,
+          maxWidth: 320
+        });
+        
+        infoWindow.open(map, marker);
+        activeInfoWindow = infoWindow;
+    }
+    
+    // ฟังก์ชัน Highlight Card ใน Sidebar
+    function highlightCard(key) {
+      document.querySelectorAll('.location-card').forEach(c => {
+        c.classList.remove('active', 'border-indigo-500', 'ring-1', 'ring-indigo-500');
+        c.style.borderLeft = ''; // Reset inline style
+        c.style.backgroundColor = ''; // Reset inline style
+      });
+      
+      const card = document.querySelector(`.location-card[data-id="${key}"]`);
+      if (card) {
+        card.classList.add('active');
+        card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    // ฟังก์ชันจัดการคลิกที่ Card
+    function handleCardClick(key) {
+      const loc = locationsData[key];
+      const marker = markers[key];
+      
+      if (loc && marker) {
+        // ย้ายแผนที่
+        map.panTo({ lat: loc.lat, lng: loc.lng });
+        map.setZoom(16);
+        
+        // แสดง InfoWindow
+        showInfoWindow(marker, loc);
+        
+        // Highlight Card
+        highlightCard(key);
+      }
+    }
+
+    // โหลด API
+    function loadGoogleMapsAPI() {
+      const script = document.createElement('script');
+      // ใส่ API KEY ของคุณ
+      script.src = 'https://maps.googleapis.com/maps/api/js?key=AIzaSyB41DRUbKWJHPxaFjMAwdrzWzbVKartNGg&callback=initMap&language=th';
+      script.async = true;
+      script.defer = true;
+      document.head.appendChild(script);
+    }
+
+    loadGoogleMapsAPI();
+
+    // Event Listeners
+    document.addEventListener('DOMContentLoaded', () => {
+      const searchInput = document.getElementById('search-input');
+      const locationCards = document.querySelectorAll('.location-card');
+
+      // คลิกที่การ์ดเพื่อเลื่อนแผนที่
+      locationCards.forEach(card => {
+        card.addEventListener('click', () => {
+          const key = card.dataset.id;
+          handleCardClick(key);
+        });
+      });
+
+      // Search Logic
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          const searchText = e.target.value.toLowerCase().trim();
+          locationCards.forEach(card => {
+            if (card.innerText.toLowerCase().includes(searchText) || searchText === '') {
+              card.style.display = 'block';
+            } else {
+              card.style.display = 'none';
+            }
+          });
+        });
+      }
+    });
+  </script>
+</body>
+</html>
